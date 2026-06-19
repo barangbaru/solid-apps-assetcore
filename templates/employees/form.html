@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if emp else 'Tambah' }} Karyawan — {{ app_name }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('employees_list') }}">Karyawan</a></li>
+<li class="breadcrumb-item active">{{ 'Edit' if emp else 'Tambah' }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-700 mb-0">{{ 'Edit Karyawan' if emp else 'Tambah Karyawan Manual' }}</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label small fw-600">Nama <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control form-control-sm" required
+                   value="{{ emp.name if emp else '' }}">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col">
+              <label class="form-label small fw-600">Divisi</label>
+              <input type="text" name="divisi" class="form-control form-control-sm"
+                     value="{{ emp.divisi if emp else '' }}" placeholder="APPS, HR, dll">
+            </div>
+            <div class="col">
+              <label class="form-label small fw-600">Jabatan</label>
+              <input type="text" name="jabatan" class="form-control form-control-sm"
+                     value="{{ emp.jabatan if emp else '' }}">
+            </div>
+          </div>
+          <div class="row g-2 mb-4">
+            <div class="col">
+              <label class="form-label small fw-600">No. HP</label>
+              <input type="text" name="phone" class="form-control form-control-sm"
+                     value="{{ emp.phone if emp else '' }}">
+            </div>
+            <div class="col">
+              <label class="form-label small fw-600">Email</label>
+              <input type="email" name="email" class="form-control form-control-sm"
+                     value="{{ emp.email if emp else '' }}">
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-sm text-white fw-700" style="background:#1e2a3a">Simpan</button>
+            <a href="{{ url_for('employees_list') }}" class="btn btn-sm btn-outline-secondary">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

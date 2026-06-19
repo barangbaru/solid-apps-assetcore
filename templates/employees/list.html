@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Karyawan — {{ app_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Karyawan</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h5 class="fw-800 mb-0" style="color:#1e2a3a">Karyawan</h5>
+    <small class="text-muted">Data karyawan yang terhubung ke asset</small>
+  </div>
+  <div class="d-flex gap-2">
+    {% if current_role == 'superadmin' %}
+    <button class="btn btn-sm btn-outline-primary fw-600" data-bs-toggle="modal" data-bs-target="#syncModal">
+      <i class="bi bi-arrow-repeat"></i> Sync Evaluasi
+    </button>
+    {% endif %}
+    <a href="{{ url_for('employee_add') }}" class="btn btn-sm text-white fw-600" style="background:#1e2a3a">
+      <i class="bi bi-plus-lg"></i> Tambah
+    </a>
+  </div>
+</div>
+
+<!-- Search -->
+<form method="GET" class="mb-3">
+  <div class="input-group input-group-sm" style="max-width:320px">
+    <input type="text" name="q" class="form-control" placeholder="Cari nama / divisi…" value="{{ q }}">
+    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    {% if q %}<a href="{{ url_for('employees_list') }}" class="btn btn-outline-danger"><i class="bi bi-x"></i></a>{% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Nama</th>
+          <th>Divisi</th>
+          <th>Jabatan</th>
+          <th>HP</th>
+          <th>Email</th>
+          <th class="text-center">Asset</th>
+          <th class="text-center">Sumber</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for e in employees %}
+      <tr>
+        <td class="ps-3 fw-700">{{ e.name }}</td>
+        <td><span class="badge bg-light text-dark">{{ e.divisi or '-' }}</span></td>
+        <td class="small text-muted">{{ e.jabatan or '-' }}</td>
+        <td class="small">{{ e.phone or '-' }}</td>
+        <td class="small">{{ e.email or '-' }}</td>
+        <td class="text-center">
+          {% if e.asset_count > 0 %}
+          <a href="{{ url_for('assets_list') }}?q={{ e.name }}" class="badge bg-primary text-decoration-none">{{ e.asset_count }}</a>
+          {% else %}<span class="text-muted small">—</span>{% endif %}
+        </td>
+        <td class="text-center">
+          {% if e.evaluasi_id %}
+          <span class="badge" style="background:#e0f2fe;color:#0369a1" title="Dari Evaluasi ID {{ e.evaluasi_id }}">
+            <i class="bi bi-link-45deg"></i> Evaluasi
+          </span>
+          {% else %}
+          <span class="badge bg-light text-muted">Manual</span>
+          {% endif %}
+        </td>
+        <td class="text-end pe-3">
+          <a href="{{ url_for('employee_edit', eid=e.id) }}" class="btn btn-xs btn-outline-secondary py-0 px-2 small">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data karyawan.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+{% if current_role == 'superadmin' %}
+<div class="modal fade" id="syncModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-700"><i class="bi bi-arrow-repeat me-2 text-primary"></i>Sync dari Evaluasi Kinerja</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small text-muted mb-3">Masukkan path file database SQLite aplikasi Evaluasi Kinerja. Data karyawan aktif akan disinkronkan.</p>
+        <label class="form-label small fw-600">Path DB Evaluasi</label>
+        <input type="text" id="syncDbPath" class="form-control form-control-sm"
+               value="{{ cfg.evaluasi_db_path or '' }}"
+               placeholder="/var/lib/evaluasi/evaluasi.db">
+        <div class="form-text">Contoh: /var/lib/evaluasi/evaluasi.db</div>
+        <div id="syncResult" class="mt-3 d-none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-primary btn-sm fw-700" onclick="doSync()">
+          <i class="bi bi-arrow-repeat"></i> Sync Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function doSync(){
+  const path = document.getElementById('syncDbPath').value.trim();
+  const res = document.getElementById('syncResult');
+  res.className = 'mt-3 alert alert-info py-2 small';
+  res.textContent = 'Sedang sync...';
+  fetch('{{ url_for("employees_sync") }}', {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'evaluasi_db_path=' + encodeURIComponent(path)
+  }).then(r=>r.json()).then(d=>{
+    res.className = 'mt-3 alert py-2 small ' + (d.ok ? 'alert-success' : 'alert-danger');
+    res.textContent = d.msg;
+    if(d.ok) setTimeout(()=>location.reload(), 1500);
+  });
+}
+</script>
+{% endblock %}

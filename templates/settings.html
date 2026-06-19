@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Pengaturan — {{ app_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Pengaturan</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+  <h5 class="fw-800 mb-0" style="color:#1e2a3a">Pengaturan</h5>
+</div>
+
+<form method="POST">
+<div class="row g-3">
+
+  <!-- Umum -->
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 fw-700 small">
+        <i class="bi bi-gear me-2 text-primary"></i>Umum
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-600">Nama Aplikasi</label>
+            <input type="text" name="app_name" class="form-control form-control-sm"
+                   value="{{ cfg.app_name or 'AssetCore' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-600">Reminder Subscription (hari sebelum)</label>
+            <input type="number" name="subscription_reminder_days" class="form-control form-control-sm"
+                   value="{{ cfg.subscription_reminder_days or '7' }}" min="1" max="90">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Link Evaluasi -->
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 fw-700 small">
+        <i class="bi bi-link-45deg me-2 text-success"></i>Integrasi Evaluasi Kinerja
+      </div>
+      <div class="card-body">
+        <div class="col-md-8">
+          <label class="form-label small fw-600">Path Database Evaluasi Kinerja (.db)</label>
+          <input type="text" name="evaluasi_db_path" class="form-control form-control-sm"
+                 value="{{ cfg.evaluasi_db_path or '' }}"
+                 placeholder="/var/lib/evaluasi/evaluasi.db">
+          <div class="form-text">Path ke file SQLite aplikasi Evaluasi Kinerja di server. Digunakan untuk sync data karyawan.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OpenWA -->
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 fw-700 small">
+        <i class="bi bi-whatsapp me-2 text-success"></i>Notifikasi WhatsApp (OpenWA)
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-2 d-flex align-items-center">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="openwa_enabled" id="waEnabled"
+                     {{ 'checked' if cfg.openwa_enabled == '1' }}>
+              <label class="form-check-label small fw-600" for="waEnabled">Aktifkan</label>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-600">URL OpenWA</label>
+            <input type="text" name="openwa_url" class="form-control form-control-sm"
+                   value="{{ cfg.openwa_url or '' }}" placeholder="http://10.x.x.x:2785">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-600">Session ID</label>
+            <input type="text" name="openwa_session_id" class="form-control form-control-sm"
+                   value="{{ cfg.openwa_session_id or 'default' }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-600">API Key</label>
+            <div class="input-group input-group-sm">
+              <input type="password" name="openwa_api_key" id="waKey" class="form-control"
+                     value="{{ cfg.openwa_api_key or '' }}" autocomplete="off">
+              <button type="button" class="btn btn-outline-secondary" onclick="toggleField('waKey')">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <button type="submit" class="btn btn-sm text-white fw-700 px-4" style="background:#1e2a3a">
+      <i class="bi bi-check2 me-1"></i>Simpan Pengaturan
+    </button>
+  </div>
+</div>
+</form>
+{% endblock %}

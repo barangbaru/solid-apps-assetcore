@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if sub else 'Tambah' }} Subscription — {{ app_name }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('subscriptions_list') }}">Subscription</a></li>
+<li class="breadcrumb-item active">{{ 'Edit' if sub else 'Tambah' }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-7">
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white py-3">
+    <h6 class="fw-700 mb-0">{{ 'Edit Subscription' if sub else 'Tambah Subscription / ISP' }}</h6>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-600">Provider <span class="text-danger">*</span></label>
+          <input type="text" name="provider" class="form-control form-control-sm" required
+                 value="{{ sub.provider if sub else '' }}" placeholder="MyRepublic, ChatGPT, Orbit…">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-600">Kategori</label>
+          <select name="category" class="form-select form-select-sm">
+            {% for c in ['ISP','SaaS','Cloud','Domain','SSL','Lainnya'] %}
+            <option {{ 'selected' if sub and sub.category==c else ('selected' if not sub and c=='SaaS') }}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-600">Siklus Billing</label>
+          <select name="billing_cycle" class="form-select form-select-sm">
+            {% for c in ['Monthly','Yearly','Quarterly'] %}
+            <option {{ 'selected' if sub and sub.billing_cycle==c else ('selected' if not sub and c=='Monthly') }}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-600">Tanggal Mulai</label>
+          <input type="date" name="start_date" class="form-control form-control-sm"
+                 value="{{ sub.start_date[:10] if sub and sub.start_date else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-600">Tanggal Berakhir</label>
+          <input type="date" name="end_date" class="form-control form-control-sm"
+                 value="{{ sub.end_date[:10] if sub and sub.end_date else '' }}">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-600">Username / Email Akses</label>
+          <input type="text" name="username" class="form-control form-control-sm"
+                 value="{{ sub.username if sub else '' }}" placeholder="admin@mmi-pt.com">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-600">Password</label>
+          <div class="input-group input-group-sm">
+            <input type="password" name="password" id="subPass" class="form-control"
+                   value="{{ sub.password if sub else '' }}" autocomplete="off">
+            <button type="button" class="btn btn-outline-secondary" onclick="toggleField('subPass')">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-600">URL Panel / Login</label>
+        <input type="url" name="access_url" class="form-control form-control-sm"
+               value="{{ sub.access_url if sub else '' }}" placeholder="https://...">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-600">Catatan</label>
+        <textarea name="notes" class="form-control form-control-sm" rows="2"
+                  placeholder="Info tambahan, cara perpanjang, dll">{{ sub.notes if sub else '' }}</textarea>
+      </div>
+
+      {% if sub %}
+      <div class="mb-4">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                 {{ 'checked' if sub.is_active }}>
+          <label class="form-check-label small fw-600" for="isActive">Subscription Aktif</label>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-sm text-white fw-700" style="background:#1e2a3a">Simpan</button>
+        <a href="{{ url_for('subscriptions_list') }}" class="btn btn-sm btn-outline-secondary">Batal</a>
+        {% if sub and current_role=='superadmin' %}
+        <form method="POST" action="{{ url_for('subscription_delete', sid=sub.id) }}" class="ms-auto"
+              onsubmit="return confirm('Hapus subscription ini?')">
+          <button class="btn btn-sm btn-outline-danger">Hapus</button>
+        </form>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

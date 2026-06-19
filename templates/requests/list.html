@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Request Software — {{ app_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Request Software</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h5 class="fw-800 mb-0" style="color:#1e2a3a">Request Software</h5>
+    <small class="text-muted">{{ requests|length }} request</small>
+  </div>
+  <a href="{{ url_for('request_new') }}" class="btn btn-sm text-white fw-600" style="background:#1e2a3a">
+    <i class="bi bi-plus-lg"></i> Buat Request
+  </a>
+</div>
+
+<!-- Filter Status -->
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  {% for s in ['', 'Pending', 'Approved', 'Rejected', 'Installed'] %}
+  <a href="{{ url_for('requests_list') }}{% if s %}?status={{ s }}{% endif %}"
+     class="btn btn-sm {{ 'text-white' if status_filter==s else 'btn-outline-secondary' }}"
+     style="{{ 'background:#1e2a3a' if status_filter==s else '' }}">
+    {% if not s %}Semua{% else %}{{ s }}{% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Karyawan</th>
+          <th>Divisi</th>
+          <th>Software</th>
+          <th>Versi</th>
+          <th>Alasan</th>
+          <th>Tgl Request</th>
+          <th class="text-center">Status</th>
+          <th>Diselesaikan Oleh</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in requests %}
+      <tr>
+        <td class="ps-3 fw-700">{{ r.emp_name or '-' }}</td>
+        <td><span class="badge bg-light text-dark small">{{ r.divisi or '-' }}</span></td>
+        <td class="fw-600 small">{{ r.software_name }}</td>
+        <td class="small text-muted">{{ r.version or '-' }}</td>
+        <td class="small text-muted" style="max-width:160px">
+          <span title="{{ r.reason }}">{{ (r.reason or '-')[:40] }}{% if r.reason and r.reason|length > 40 %}…{% endif %}</span>
+        </td>
+        <td class="small text-muted">{{ r.requested_at[:10] if r.requested_at else '-' }}</td>
+        <td class="text-center">
+          <span class="badge badge-{{ r.status | lower }}">{{ r.status }}</span>
+        </td>
+        <td class="small text-muted">{{ r.resolved_by or '-' }}</td>
+        <td class="text-end pe-3">
+          <button class="btn btn-xs btn-outline-primary py-0 px-2 small"
+                  data-bs-toggle="modal" data-bs-target="#statusModal"
+                  data-rid="{{ r.id }}" data-name="{{ r.software_name }}"
+                  data-status="{{ r.status }}" data-notes="{{ r.notes or '' }}">
+            <i class="bi bi-arrow-repeat"></i>
+          </button>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="text-center text-muted py-5">
+        Belum ada request. <a href="{{ url_for('request_new') }}">Buat request baru</a>.
+      </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Status Update Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-700">Update Status Request</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" id="statusForm">
+        <div class="modal-body">
+          <p class="small text-muted mb-3">Software: <strong id="modalSoftware"></strong></p>
+          <div class="mb-3">
+            <label class="form-label small fw-600">Status Baru</label>
+            <select name="status" id="modalStatus" class="form-select form-select-sm">
+              {% for s in ['Pending','Approved','Rejected','Installed'] %}
+              <option>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-600">Catatan</label>
+            <textarea name="notes" id="modalNotes" class="form-control form-control-sm" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-sm text-white fw-700" style="background:#1e2a3a">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('statusModal').addEventListener('show.bs.modal', function(e){
+  const btn = e.relatedTarget;
+  document.getElementById('modalSoftware').textContent = btn.dataset.name;
+  document.getElementById('modalStatus').value = btn.dataset.status;
+  document.getElementById('modalNotes').value = btn.dataset.notes;
+  document.getElementById('statusForm').action = '/requests/' + btn.dataset.rid + '/status';
+});
+</script>
+{% endblock %}

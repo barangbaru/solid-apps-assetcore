@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ asset.emp_name or 'Asset' }} — {{ app_name }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('assets_list') }}">Laptop / PC</a></li>
+<li class="breadcrumb-item active">{{ asset.emp_name or 'Detail' }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h5 class="fw-800 mb-0" style="color:#1e2a3a">
+    <i class="bi bi-laptop me-2 text-primary"></i>{{ asset.emp_name or 'Tanpa Pengguna' }}
+  </h5>
+  <a href="{{ url_for('asset_edit', aid=asset.id) }}" class="btn btn-sm btn-outline-primary fw-600">
+    <i class="bi bi-pencil"></i> Edit
+  </a>
+</div>
+
+<div class="row g-3">
+  <!-- Info Perangkat -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white py-3 fw-700 small">
+        <i class="bi bi-laptop me-2 text-primary"></i>Informasi Perangkat
+      </div>
+      <div class="card-body">
+        <table class="table table-sm table-borderless mb-0">
+          <tbody>
+          <tr><td class="text-muted small w-40">Tipe</td><td class="fw-600 small">{{ asset.device_type }}</td></tr>
+          <tr><td class="text-muted small">Brand</td><td class="small">{{ asset.brand or '-' }}</td></tr>
+          <tr><td class="text-muted small">OS</td><td class="small">{{ asset.os or '-' }}</td></tr>
+          <tr><td class="text-muted small">Lisensi OS</td><td class="small">{{ asset.os_license_type or '-' }}</td></tr>
+          <tr><td class="text-muted small">Processor</td><td class="small">{{ asset.processor or '-' }}</td></tr>
+          <tr><td class="text-muted small">RAM</td><td class="small">{{ asset.ram or '-' }} GB</td></tr>
+          <tr><td class="text-muted small">Disk</td><td class="small">{{ asset.disk or '-' }}</td></tr>
+          <tr><td class="text-muted small">Office</td><td class="small">{{ asset.office_version or '-' }}</td></tr>
+          <tr><td class="text-muted small">Asset Tag</td><td><code class="small">{{ asset.asset_tag or '-' }}</code></td></tr>
+          <tr><td class="text-muted small">Serial Number</td><td class="small">{{ asset.serial_number or '-' }}</td></tr>
+          <tr><td class="text-muted small">Tgl Beli</td><td class="small">{{ asset.purchase_date or '-' }}</td></tr>
+          <tr><td class="text-muted small">Kondisi</td>
+            <td>{% set cmap={'Baik':'success','Rusak':'danger','Perbaikan':'warning'} %}
+              <span class="badge bg-{{ cmap.get(asset.condition,'secondary') }}">{{ asset.condition }}</span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+        {% if asset.notes %}
+        <div class="mt-2 p-2 bg-light rounded small text-muted">{{ asset.notes }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <!-- Info Pengguna -->
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-header bg-white py-3 fw-700 small">
+        <i class="bi bi-person me-2 text-success"></i>Pengguna
+      </div>
+      <div class="card-body py-2">
+        {% if asset.emp_name %}
+        <div class="d-flex gap-3 align-items-center">
+          <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-800"
+               style="width:42px;height:42px;background:#1e2a3a;font-size:.95rem;flex-shrink:0">
+            {{ asset.emp_name[0] }}
+          </div>
+          <div>
+            <div class="fw-700">{{ asset.emp_name }}</div>
+            <div class="small text-muted">{{ asset.divisi or '' }}{% if asset.jabatan %} — {{ asset.jabatan }}{% endif %}</div>
+            {% if asset.phone or asset.email %}
+            <div class="small text-muted mt-1">
+              {% if asset.phone %}<i class="bi bi-phone me-1"></i>{{ asset.phone }}{% endif %}
+              {% if asset.email %}&nbsp;<i class="bi bi-envelope me-1 ms-2"></i>{{ asset.email }}{% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% else %}
+        <span class="text-muted small">Tidak ada pengguna yang ditugaskan.</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Software -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+        <span class="fw-700 small"><i class="bi bi-box me-2 text-purple"></i>Aplikasi Terinstall</span>
+        <span class="badge bg-primary rounded-pill">{{ softwares|length }}</span>
+      </div>
+      <div class="card-body p-3">
+        {% if softwares %}
+        <div class="d-flex flex-wrap gap-2">
+          {% for sw in softwares %}
+          <span class="badge" style="background:#f1f5f9;color:#334155;font-size:.8rem;font-weight:600;padding:5px 10px">
+            {{ sw.software_name }}
+          </span>
+          {% endfor %}
+        </div>
+        {% else %}
+        <span class="text-muted small">Belum ada software yang dicatat.</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

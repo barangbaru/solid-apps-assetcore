@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Infrastruktur — {{ app_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Infrastruktur</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h5 class="fw-800 mb-0" style="color:#1e2a3a">Inventaris Infrastruktur</h5>
+    <small class="text-muted">{{ items|length }} perangkat</small>
+  </div>
+  <a href="{{ url_for('infra_new') }}" class="btn btn-sm text-white fw-600" style="background:#1e2a3a">
+    <i class="bi bi-plus-lg"></i> Tambah
+  </a>
+</div>
+
+<form method="GET" class="row g-2 mb-3 align-items-end">
+  <div class="col-auto">
+    <input type="text" name="q" class="form-control form-control-sm" placeholder="Cari model / nickname…" value="{{ q }}" style="width:220px">
+  </div>
+  <div class="col-auto">
+    <select name="dtype" class="form-select form-select-sm">
+      <option value="">Semua Tipe</option>
+      {% for d in dtypes %}<option value="{{ d }}" {{ 'selected' if d==dtype }}>{{ d }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    {% if q or dtype %}<a href="{{ url_for('infra_list') }}" class="btn btn-sm btn-outline-danger"><i class="bi bi-x"></i></a>{% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Nickname</th>
+          <th>Tipe</th>
+          <th>Brand / Model</th>
+          <th>Keterangan</th>
+          <th>Serial Number</th>
+          <th>UPS Group</th>
+          <th>Lokasi</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for i in items %}
+      <tr>
+        <td class="ps-3"><code class="small fw-700">{{ i.nickname or '-' }}</code></td>
+        <td><span class="badge bg-light text-dark small">{{ i.device_type }}</span></td>
+        <td class="small fw-600">{{ i.brand or '' }} {{ i.model or '' }}</td>
+        <td class="small text-muted">{{ i.description or '-' }}</td>
+        <td class="small text-muted">{{ i.serial_number or '-' }}</td>
+        <td class="small">{{ i.ups_group or '-' }}</td>
+        <td class="small">{{ i.location or '-' }}</td>
+        <td>
+          {% set smap = {'Aktif':'success','Maintenance':'warning','Retired':'secondary','Rusak':'danger'} %}
+          <span class="badge bg-{{ smap.get(i.status,'secondary') }}">{{ i.status }}</span>
+        </td>
+        <td class="text-end pe-3">
+          <a href="{{ url_for('infra_edit', iid=i.id) }}" class="btn btn-xs btn-outline-secondary py-0 px-2 small">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="text-center text-muted py-5">
+        Belum ada data infrastruktur. <a href="{{ url_for('infra_new') }}">Tambah sekarang</a>.
+      </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

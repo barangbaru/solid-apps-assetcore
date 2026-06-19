@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Subscription — {{ app_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Subscription</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h5 class="fw-800 mb-0" style="color:#1e2a3a">Subscription & ISP</h5>
+    <small class="text-muted">{{ subscriptions|length }} entri</small>
+  </div>
+  <a href="{{ url_for('subscription_new') }}" class="btn btn-sm text-white fw-600" style="background:#1e2a3a">
+    <i class="bi bi-plus-lg"></i> Tambah
+  </a>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Provider</th>
+          <th>Kategori</th>
+          <th>Siklus</th>
+          <th>Mulai</th>
+          <th>Berakhir</th>
+          <th>Sisa</th>
+          <th>Username</th>
+          <th>Link</th>
+          <th class="text-center">Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in subscriptions %}
+      {% if s.end_date and today %}
+        {% set end = s.end_date[:10] %}
+        {% set diff_days = ((end | string) > today) %}
+      {% endif %}
+      <tr class="{{ 'table-warning' if s.end_date and s.end_date[:10] <= today else '' }}">
+        <td class="ps-3 fw-700">{{ s.provider }}</td>
+        <td><span class="badge bg-light text-dark">{{ s.category }}</span></td>
+        <td class="small">{{ s.billing_cycle }}</td>
+        <td class="small text-muted">{{ s.start_date[:10] if s.start_date else '-' }}</td>
+        <td class="small {% if s.end_date and s.end_date[:10] <= today %}text-danger fw-700{% endif %}">
+          {{ s.end_date[:10] if s.end_date else '-' }}
+        </td>
+        <td>
+          {% if s.end_date %}
+            {% set end_d = s.end_date[:10] %}
+            {% if end_d < today %}
+              <span class="badge bg-danger">Expired</span>
+            {% elif end_d <= (today[:8] + '0') %}
+              <span class="badge bg-warning text-dark">{{ end_d }}</span>
+            {% else %}
+              <span class="badge bg-success">OK</span>
+            {% endif %}
+          {% else %}-{% endif %}
+        </td>
+        <td class="small">{{ s.username or '-' }}</td>
+        <td>
+          {% if s.access_url %}
+          <a href="{{ s.access_url }}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2 small">
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+          {% else %}-{% endif %}
+        </td>
+        <td class="text-center">
+          {% if s.is_active %}<span class="badge bg-success">Aktif</span>
+          {% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}
+        </td>
+        <td class="text-end pe-3">
+          <a href="{{ url_for('subscription_edit', sid=s.id) }}" class="btn btn-xs btn-outline-secondary py-0 px-2 small">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="text-center text-muted py-5">
+        Belum ada subscription. <a href="{{ url_for('subscription_new') }}">Tambah sekarang</a>.
+      </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

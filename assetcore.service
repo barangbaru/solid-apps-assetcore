@@ -1,0 +1,30 @@
+[Unit]
+Description=AssetCore — IT Asset Management
+Documentation=https://github.com/barangbaru/solid-apps
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/assetcore
+EnvironmentFile=/var/www/assetcore/.env
+Environment="PATH=/var/www/assetcore/venv/bin"
+ExecStart=/var/www/assetcore/venv/bin/gunicorn \
+    --config /var/www/assetcore/gunicorn.systemd.conf.py \
+    wsgi:app
+Restart=on-failure
+RestartSec=5s
+RuntimeDirectory=assetcore
+RuntimeDirectoryMode=0750
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=assetcore
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/www/assetcore /var/lib/assetcore /var/log/assetcore
+
+[Install]
+WantedBy=multi-user.target

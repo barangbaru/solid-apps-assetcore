@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Lisensi Software — {{ app_name }}{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Lisensi</li>{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h5 class="fw-800 mb-0" style="color:#1e2a3a">Lisensi Software</h5>
+    <small class="text-muted">{{ licenses|length }} entri</small>
+  </div>
+  <a href="{{ url_for('license_new') }}" class="btn btn-sm text-white fw-600" style="background:#1e2a3a">
+    <i class="bi bi-plus-lg"></i> Tambah
+  </a>
+</div>
+
+<form method="GET" class="mb-3">
+  <div class="input-group input-group-sm" style="max-width:280px">
+    <input type="text" name="q" class="form-control" placeholder="Cari software…" value="{{ q }}">
+    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    {% if q %}<a href="{{ url_for('licenses_list') }}" class="btn btn-outline-danger"><i class="bi bi-x"></i></a>{% endif %}
+  </div>
+</form>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-3">Software</th>
+          <th>Tipe</th>
+          <th>Versi / Tahun</th>
+          <th>License Key</th>
+          <th class="text-center">Seat</th>
+          <th class="text-center">Digunakan</th>
+          <th class="text-center">Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for l in licenses %}
+      <tr>
+        <td class="ps-3 fw-700">{{ l.software_name }}</td>
+        <td><span class="badge bg-light text-dark">{{ l.license_type }}</span></td>
+        <td class="small text-muted">{{ l.version or '' }}{% if l.year %} ({{ l.year }}){% endif %}</td>
+        <td>
+          {% if l.license_key %}
+          <span class="font-monospace small text-muted" id="key-{{ l.id }}">
+            {{ l.license_key[:8] }}••••••••
+          </span>
+          <button class="btn btn-xs btn-link p-0 ms-1 small" onclick="toggleKey({{ l.id }}, '{{ l.license_key }}')">
+            <i class="bi bi-eye" id="eye-{{ l.id }}"></i>
+          </button>
+          {% else %}<span class="text-muted small">—</span>{% endif %}
+        </td>
+        <td class="text-center small">{{ l.max_seats }}</td>
+        <td class="text-center">
+          <span class="badge {{ 'bg-danger' if l.assigned > l.max_seats else 'bg-success' if l.assigned > 0 else 'bg-light text-muted' }}">
+            {{ l.assigned }}
+          </span>
+        </td>
+        <td class="text-center">
+          {% if l.is_active %}<span class="badge bg-success">Aktif</span>
+          {% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}
+        </td>
+        <td class="text-end pe-3">
+          <a href="{{ url_for('license_edit', lid=l.id) }}" class="btn btn-xs btn-outline-secondary py-0 px-2 small">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-muted py-5">
+        Belum ada lisensi. <a href="{{ url_for('license_new') }}">Tambah sekarang</a>.
+      </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fullKeys = {};
+function toggleKey(id, key){
+  const el = document.getElementById('key-'+id);
+  const eye = document.getElementById('eye-'+id);
+  if(!fullKeys[id]){ fullKeys[id]=false; }
+  fullKeys[id] = !fullKeys[id];
+  el.textContent = fullKeys[id] ? key : key.substring(0,8)+'••••••••';
+  eye.className = fullKeys[id] ? 'bi bi-eye-slash' : 'bi bi-eye';
+}
+</script>
+{% endblock %}

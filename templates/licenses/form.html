@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if lic else 'Tambah' }} Lisensi — {{ app_name }}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('licenses_list') }}">Lisensi</a></li>
+<li class="breadcrumb-item active">{{ 'Edit' if lic else 'Tambah' }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-8">
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white py-3">
+    <h6 class="fw-700 mb-0">{{ 'Edit Lisensi' if lic else 'Tambah Lisensi Software' }}</h6>
+  </div>
+  <div class="card-body">
+    <form method="POST">
+      <div class="row g-3 mb-3">
+        <div class="col-md-5">
+          <label class="form-label small fw-600">Nama Software <span class="text-danger">*</span></label>
+          <input type="text" name="software_name" class="form-control form-control-sm" required
+                 value="{{ lic.software_name if lic else '' }}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-600">Tipe Lisensi</label>
+          <select name="license_type" class="form-select form-select-sm">
+            {% for t in ['Perpetual','Subscription','OEM','Trial','Open Source'] %}
+            <option {{ 'selected' if lic and lic.license_type==t else ('selected' if not lic and t=='Perpetual') }}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-600">Versi</label>
+          <input type="text" name="version" class="form-control form-control-sm"
+                 value="{{ lic.version if lic else '' }}" placeholder="2021">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small fw-600">Tahun</label>
+          <input type="number" name="year" class="form-control form-control-sm"
+                 value="{{ lic.year if lic else '' }}" placeholder="2024">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label small fw-600">License Key</label>
+        <div class="input-group input-group-sm">
+          <input type="password" name="license_key" id="licKey" class="form-control font-monospace"
+                 value="{{ lic.license_key if lic else '' }}" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off">
+          <button type="button" class="btn btn-outline-secondary" onclick="toggleField('licKey')">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="form-label small fw-600">Maks. Seat</label>
+          <input type="number" name="max_seats" class="form-control form-control-sm" min="1"
+                 value="{{ lic.max_seats if lic else 1 }}">
+        </div>
+        {% if lic %}
+        <div class="col-md-3 d-flex align-items-end">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="is_active" id="isActive"
+                   {{ 'checked' if lic.is_active }}>
+            <label class="form-check-label small fw-600" for="isActive">Lisensi Aktif</label>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Assigned Employees -->
+      <div class="mb-3">
+        <label class="form-label small fw-600">Ditugaskan ke Karyawan</label>
+        <div class="border rounded p-2" style="max-height:200px;overflow-y:auto">
+          {% for e in employees %}
+          <div class="form-check form-check-sm">
+            <input class="form-check-input" type="checkbox" name="assigned_employees"
+                   value="{{ e.id }}" id="emp-{{ e.id }}"
+                   {{ 'checked' if e.id in assignments }}>
+            <label class="form-check-label small" for="emp-{{ e.id }}">
+              {{ e.name }}{% if e.divisi %} <span class="text-muted">({{ e.divisi }})</span>{% endif %}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="form-text">Centang semua karyawan yang menggunakan lisensi ini.</div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small fw-600">Catatan</label>
+        <textarea name="notes" class="form-control form-control-sm" rows="2">{{ lic.notes if lic else '' }}</textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-sm text-white fw-700" style="background:#1e2a3a">Simpan</button>
+        <a href="{{ url_for('licenses_list') }}" class="btn btn-sm btn-outline-secondary">Batal</a>
+        {% if lic and current_role=='superadmin' %}
+        <form method="POST" action="{{ url_for('license_delete', lid=lic.id) }}" class="ms-auto"
+              onsubmit="return confirm('Hapus lisensi ini?')">
+          <button class="btn btn-sm btn-outline-danger">Hapus</button>
+        </form>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}
